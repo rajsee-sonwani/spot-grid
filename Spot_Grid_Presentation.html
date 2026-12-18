@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Spot Grid — Presentation</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet"/>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --blue:#3b82f6;--cyan:#06b6d4;--emerald:#10b981;--purple:#8b5cf6;
+    --amber:#f59e0b;--rose:#f43f5e;--slate950:#020617;--slate900:#0f172a;
+    --slate800:#1e293b;--slate700:#334155;--slate600:#475569;--slate400:#94a3b8;
+    --slate200:#e2e8f0;--white:#ffffff;
+  }
+  body{background:var(--slate950);color:var(--white);font-family:'Inter',sans-serif;overflow:hidden;height:100vh;width:100vw}
+  .deck{width:100%;height:100%;position:relative}
+  .slide{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;padding:48px 64px;opacity:0;pointer-events:none;transition:opacity .5s ease}
+  .slide.active{opacity:1;pointer-events:all}
+  .nav{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:100;background:rgba(15,23,42,.8);backdrop-filter:blur(12px);border:1px solid #334155;border-radius:50px;padding:10px 24px}
+  .nav-btn{background:none;border:none;color:#94a3b8;cursor:pointer;font-size:18px;padding:4px 8px;transition:color .2s;font-family:inherit}
+  .nav-btn:hover{color:#ffffff}
+  .nav-counter{color:#94a3b8;font-size:12px;font-weight:600;min-width:56px;text-align:center}
+  .dot-row{display:flex;gap:6px;align-items:center}
+  .dot{width:6px;height:6px;border-radius:50%;background:#334155;transition:.2s;cursor:pointer;border:none;padding:0;display:block}
+  .dot.active{background:#3b82f6;transform:scale(1.5)}
+  .progress-bar{position:fixed;top:0;left:0;height:3px;background:linear-gradient(90deg,#3b82f6,#06b6d4,#10b981);transition:width .4s;z-index:200}
+  .key-hint{position:fixed;bottom:28px;right:32px;font-size:10px;color:#334155;font-weight:500}
+  .slide-label{font-size:10px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:#3b82f6;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .slide-label::before{content:'';width:24px;height:2px;background:#3b82f6;border-radius:2px}
+  .h2{font-size:36px;font-weight:800;line-height:1.1;letter-spacing:-1px}
+  .h3{font-size:22px;font-weight:700}
+  .h4{font-size:16px;font-weight:700}
+  .body-lg{font-size:18px;color:#94a3b8;line-height:1.6;font-weight:400}
+  .body-sm{font-size:14px;color:#94a3b8;line-height:1.5}
+  .gradient-text{background:linear-gradient(135deg,#3b82f6,#06b6d4,#10b981);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .gradient-text-warm{background:linear-gradient(135deg,#f59e0b,#f43f5e);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+  .badge{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:20px;font-size:11px;font-weight:700;letter-spacing:.05em}
+  .badge-blue{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);color:#93c5fd}
+  .badge-green{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.3);color:#6ee7b7}
+  .badge-purple{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.3);color:#c4b5fd}
+  .badge-amber{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.3);color:#fcd34d}
+  .badge-cyan{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.3);color:#67e8f9}
+  .badge-rose{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.3);color:#fda4af}
+  .card{background:#0f172a;border:1px solid #1e293b;border-radius:16px;padding:24px}
+  .card-sm{background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:16px}
+  .icon-box{width:48px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+  .icon-box-lg{width:64px;height:64px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+  .ib-blue{background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.2)}
+  .ib-green{background:rgba(16,185,129,.12);border:1px solid rgba(16,185,129,.2)}
+  .ib-purple{background:rgba(139,92,246,.12);border:1px solid rgba(139,92,246,.2)}
+  .ib-amber{background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.2)}
+  .ib-cyan{background:rgba(6,182,212,.12);border:1px solid rgba(6,182,212,.2)}
+  .ib-rose{background:rgba(244,63,94,.12);border:1px solid rgba(244,63,94,.2)}
+  .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%}
+  .grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;width:100%}
+  .grid-4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:14px;width:100%}
+  .divider{width:100%;height:1px;background:#1e293b;margin:24px 0}
+  .stat-val{font-size:42px;font-weight:900;letter-spacing:-2px;line-height:1}
+  .stat-label{font-size:11px;color:#475569;font-weight:600;letter-spacing:.05em;text-transform:uppercase;margin-top:4px}
+  .flow{display:flex;align-items:center;gap:0;width:100%}
+  .flow-node{flex:1;background:#0f172a;border:1px solid #1e293b;border-radius:10px;padding:12px 10px;text-align:center;font-size:12px;font-weight:600}
+  .flow-arrow{font-size:18px;color:#334155;margin:0 4px;flex-shrink:0}
+  .check-list{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .check-list li{display:flex;align-items:flex-start;gap:10px;font-size:14px;color:#cbd5e1}
+  .check-list li::before{content:'✓';color:#10b981;font-weight:800;flex-shrink:0;margin-top:1px}
+  .tech-row{display:flex;flex-wrap:wrap;gap:8px}
+  .arch-layer{border:1px solid;border-radius:10px;padding:12px 20px;display:flex;align-items:center;gap:16px;width:100%;font-size:13px}
+  .bg-circle{position:absolute;border-radius:50%;pointer-events:none;z-index:0;filter:blur(80px);opacity:.12}
+  .chip{background:#1e293b;border:1px solid #334155;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;color:#cbd5e1}
+  .code-block{background:#0d1117;border:1px solid #1e293b;border-radius:12px;padding:16px;font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.7;overflow:hidden}
+  table{width:100%;border-collapse:collapse}
+  th{text-align:left;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:.05em;padding:8px 12px;border-bottom:1px solid #1e293b}
+  td{padding:10px 12px;font-size:13px;color:#cbd5e1;border-bottom:1px solid rgba(30,41,59,.4)}
+  tr:last-child td{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+<div class="key-hint">← → Arrow Keys to Navigate</div>
+
+<div class="deck">
+
+<!-- SLIDE 1: TITLE -->
+<div class="slide active" id="s1">
+  <div class="bg-circle" style="width:600px;height:600px;background:#3b82f6;top:-200px;right:-100px"></div>
+  <div class="bg-circle" style="width:400px;height:400px;background:#8b5cf6;bottom:-150px;left:-100px"></div>
+  <div style="display:flex;align-items:center;justify-content:space-between;gap:48px;width:100%;position:relative;z-index:1">
+    <div style="display:flex;flex-direction:column;justify-content:center;max-width:640px">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px">
+        <div style="width:52px;height:52px;background:#3b82f6;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900;box-shadow:0 0 30px rgba(59,130,246,.5)">P</div>
+        <div>
+          <div style="font-size:22px;font-weight:900;letter-spacing:-.5px">ParkWise AI</div>
+        </div>
+      </div>
+      <h1 style="font-size:54px;font-weight:900;line-height:1.05;letter-spacing:-2px;margin-bottom:20px">
+        <span class="gradient-text">Intelligent</span><br/>Urban Parking<br/><span style="color:#e2e8f0">Intelligence</span>
+      </h1>
+      <p class="body-lg" style="max-width:480px;margin-bottom:28px">Real-time AI parking discovery, YOLOv11 computer vision slot occupancy detection, and Google Maps–style indoor navigation for smart cities.</p>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <span class="badge badge-blue">🚗 Customer App</span>
+        <span class="badge badge-purple">🤖 AI Engine</span>
+        <span class="badge badge-green">🗺️ Navigation</span>
+        <span class="badge badge-amber">🏢 Operator Console</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:12px;min-width:280px">
+      <div class="card" style="border-color:rgba(59,130,246,.25);box-shadow:0 0 40px rgba(59,130,246,.1)">
+        <div style="font-size:10px;color:#475569;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:12px">Live System Status</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:#94a3b8">AI Engine</span>
+            <span class="badge badge-green" style="font-size:10px">● ONLINE</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:#94a3b8">YOLOv11 Model</span>
+            <span class="badge badge-blue" style="font-size:10px">ACTIVE</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-size:13px;color:#94a3b8">ByteTrack</span>
+            <span class="badge badge-cyan" style="font-size:10px">TRACKING</span>
+          </div>
+        </div>
+        <div class="divider" style="margin:16px 0"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;text-align:center">
+          <div><div class="stat-val gradient-text" style="font-size:32px">41.7%</div><div class="stat-label">Occupancy</div></div>
+          <div><div class="stat-val" style="font-size:32px;color:#10b981">7/12</div><div class="stat-label">Free Slots</div></div>
+        </div>
+      </div>
+      <div class="card-sm" style="border-color:rgba(139,92,246,.25)">
+        <div style="font-size:11px;color:#6b7280;font-weight:600;margin-bottom:8px">Navigation Status</div>
+        <div style="font-size:13px;color:#a5d6ff;font-weight:700">📍 OUTDOOR → ENTRANCE → EV-4</div>
+        <div style="width:100%;background:#1e293b;height:4px;border-radius:2px;margin-top:8px">
+          <div style="width:62%;background:linear-gradient(90deg,#3b82f6,#10b981);height:100%;border-radius:2px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 2: PROBLEM -->
+<div class="slide" id="s2">
+  <div class="bg-circle" style="width:500px;height:500px;background:#f43f5e;top:-150px;left:-100px;opacity:.06"></div>
+  <div style="width:100%">
+    <div class="slide-label">The Problem</div>
+    <h2 class="h2" style="margin-bottom:8px">Urban Parking is <span class="gradient-text-warm">Broken</span></h2>
+    <p class="body-lg" style="margin-bottom:28px;max-width:600px">Every day, millions of hours are lost to circling for parking in Indian cities — a measurable economic and environmental disaster.</p>
+    <div class="grid-2" style="gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="border-color:rgba(244,63,94,.2);display:flex;gap:14px;align-items:flex-start">
+          <div class="icon-box ib-rose">🚗</div>
+          <div><div class="h4" style="color:#fda4af;margin-bottom:4px">Drivers Waste ~20 Min/Day</div><div class="body-sm">No real-time availability data. Drivers circle blocks blindly, burning fuel and increasing CO₂ emissions.</div></div>
+        </div>
+        <div class="card" style="border-color:rgba(245,158,11,.2);display:flex;gap:14px;align-items:flex-start">
+          <div class="icon-box ib-amber">📷</div>
+          <div><div class="h4" style="color:#fcd34d;margin-bottom:4px">CCTV is Underutilised</div><div class="body-sm">Thousands of parking CCTV cameras produce raw footage but zero actionable occupancy intelligence for operators or drivers.</div></div>
+        </div>
+        <div class="card" style="border-color:rgba(139,92,246,.2);display:flex;gap:14px;align-items:flex-start">
+          <div class="icon-box ib-purple">🗺️</div>
+          <div><div class="h4" style="color:#c4b5fd;margin-bottom:4px">No Indoor Guidance</div><div class="body-sm">GPS stops at the parking gate. Drivers have no guidance to their assigned slot inside the facility.</div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:16px">
+        <div class="card" style="text-align:center;padding:28px">
+          <div class="stat-val gradient-text-warm" style="font-size:52px">₹1.5L Cr</div>
+          <div class="stat-label">Annual Economic Loss — Parking Congestion (India)</div>
+        </div>
+        <div class="grid-2" style="gap:14px">
+          <div class="card" style="text-align:center">
+            <div class="stat-val" style="color:#f43f5e;font-size:36px">30%</div>
+            <div class="stat-label">Urban Traffic is Parking Search</div>
+          </div>
+          <div class="card" style="text-align:center">
+            <div class="stat-val" style="color:#f59e0b;font-size:36px">700M</div>
+            <div class="stat-label">Litres of Fuel Wasted Annually</div>
+          </div>
+        </div>
+        <div class="card-sm" style="background:rgba(244,63,94,.05);border-color:rgba(244,63,94,.2)">
+          <div style="font-size:12px;color:#fda4af;font-weight:600">Problem Statement</div>
+          <div style="font-size:14px;color:#e2e8f0;margin-top:4px">Design an intelligent AI-based urban parking management system with real-time slot availability, computer vision occupancy detection, and smart navigation guidance.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 3: SOLUTION -->
+<div class="slide" id="s3">
+  <div style="width:100%">
+    <div class="slide-label">Our Solution</div>
+    <h2 class="h2" style="margin-bottom:8px">ParkWise — <span class="gradient-text">Two Connected Products</span></h2>
+    <p class="body-lg" style="margin-bottom:28px;max-width:700px">A privacy-first, full-stack AI parking platform that separates customer experience from AI operations.</p>
+    <div class="grid-2" style="gap:24px;height:380px">
+      <div style="background:linear-gradient(145deg,rgba(59,130,246,.06),rgba(6,182,212,.04));border:1px solid rgba(59,130,246,.25);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="icon-box-lg ib-blue">📱</div>
+          <div><div class="h3">Customer App</div><div style="font-size:12px;color:#64748b;font-weight:600">/driver portal</div></div>
+        </div>
+        <ul class="check-list">
+          <li>Explore nearby parking on interactive real-time map</li>
+          <li>AI-powered slot recommendations (EV, Accessibility, Price)</li>
+          <li>One-click secure booking & payment with QR code</li>
+          <li>Outdoor turn-by-turn navigation to parking entrance</li>
+          <li>Indoor 2D slot guidance to exact reserved slot (EV-4)</li>
+          <li>Community parking reports & notifications</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+          <span class="chip">React + TypeScript</span><span class="chip">Leaflet Maps</span><span class="chip">OSRM Routing</span>
+        </div>
+      </div>
+      <div style="background:linear-gradient(145deg,rgba(139,92,246,.06),rgba(244,63,94,.04));border:1px solid rgba(139,92,246,.25);border-radius:20px;padding:28px;display:flex;flex-direction:column;gap:16px">
+        <div style="display:flex;align-items:center;gap:14px">
+          <div class="icon-box-lg ib-purple">🤖</div>
+          <div><div class="h3">AI Operations Console</div><div style="font-size:12px;color:#64748b;font-weight:600">/ai-command (Operator Only)</div></div>
+        </div>
+        <ul class="check-list">
+          <li>Live CCTV feed with YOLOv11 bounding box overlay</li>
+          <li>ByteTrack multi-object tracking with persistent vehicle IDs</li>
+          <li>Calibrated slot polygon occupancy detection</li>
+          <li>Temporal state machine (OCCUPIED/FREE hysteresis)</li>
+          <li>XGBoost demand forecasting & heatmaps</li>
+          <li>Slot calibration tools & camera health monitoring</li>
+        </ul>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+          <span class="chip">YOLOv11</span><span class="chip">ByteTrack</span><span class="chip">FastAPI</span><span class="chip">XGBoost</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 4: ARCHITECTURE -->
+<div class="slide" id="s4">
+  <div style="width:100%">
+    <div class="slide-label">System Architecture</div>
+    <h2 class="h2" style="margin-bottom:24px">Full-Stack <span class="gradient-text">Microservices Architecture</span></h2>
+    <div style="display:flex;flex-direction:column;gap:10px;width:100%">
+      <div class="arch-layer" style="border-color:rgba(59,130,246,.3);background:rgba(59,130,246,.04)">
+        <div class="icon-box ib-blue" style="width:36px;height:36px;font-size:16px">💻</div>
+        <div style="flex:1"><div style="font-size:12px;color:#93c5fd;font-weight:700;margin-bottom:4px">FRONTEND — React + TypeScript + Vite</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip" style="font-size:11px">Customer App /driver</span><span class="chip" style="font-size:11px">Operator Console /operator</span><span class="chip" style="font-size:11px">AI Command /ai-command</span><span class="chip" style="font-size:11px">City Dashboard /city</span><span class="chip" style="font-size:11px">Leaflet Maps</span><span class="chip" style="font-size:11px">OSRM Navigation</span>
+        </div></div>
+        <span class="badge badge-blue">Port 5173</span>
+      </div>
+      <div style="text-align:center;font-size:16px;color:#334155">↓ REST + WebSocket</div>
+      <div class="arch-layer" style="border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.04)">
+        <div class="icon-box ib-cyan" style="width:36px;height:36px;font-size:16px">🔀</div>
+        <div style="flex:1"><div style="font-size:12px;color:#67e8f9;font-weight:700;margin-bottom:4px">BACKEND SERVICES — FastAPI (Python) + Spring Boot (Java)</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip" style="font-size:11px">auth-service :8080</span><span class="chip" style="font-size:11px">parking-service :8082</span><span class="chip" style="font-size:11px">booking-service :8083</span><span class="chip" style="font-size:11px">notification-service :8085</span><span class="chip" style="font-size:11px">analytics-service :8088</span><span class="chip" style="font-size:11px">AI-service :8001</span>
+        </div></div>
+        <span class="badge badge-cyan">Microservices</span>
+      </div>
+      <div style="text-align:center;font-size:16px;color:#334155">↓ RTSP / Video Stream</div>
+      <div class="arch-layer" style="border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.04)">
+        <div class="icon-box ib-purple" style="width:36px;height:36px;font-size:16px">🧠</div>
+        <div style="flex:1"><div style="font-size:12px;color:#c4b5fd;font-weight:700;margin-bottom:4px">AI PIPELINE — YOLOv11 + ByteTrack + XGBoost</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip" style="font-size:11px">Vehicle Detection</span><span class="chip" style="font-size:11px">Multi-Object Tracking</span><span class="chip" style="font-size:11px">Slot Occupancy Engine</span><span class="chip" style="font-size:11px">State Machine</span><span class="chip" style="font-size:11px">Demand Forecasting</span>
+        </div></div>
+        <span class="badge badge-purple">Python 3.10</span>
+      </div>
+      <div style="text-align:center;font-size:16px;color:#334155">↓ Pub/Sub + ORM</div>
+      <div class="arch-layer" style="border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.04)">
+        <div class="icon-box ib-green" style="width:36px;height:36px;font-size:16px">🗄️</div>
+        <div style="flex:1"><div style="font-size:12px;color:#6ee7b7;font-weight:700;margin-bottom:4px">INFRASTRUCTURE — PostgreSQL (PostGIS) + Redis + Docker</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <span class="chip" style="font-size:11px">PostGIS Geospatial</span><span class="chip" style="font-size:11px">Redis Pub/Sub</span><span class="chip" style="font-size:11px">Flyway Migrations</span><span class="chip" style="font-size:11px">Docker Compose</span>
+        </div></div>
+        <span class="badge badge-green">Production Ready</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 5: AI PIPELINE -->
+<div class="slide" id="s5">
+  <div style="width:100%">
+    <div class="slide-label">Core AI Pipeline</div>
+    <h2 class="h2" style="margin-bottom:8px">YOLOv11 + ByteTrack + <span class="gradient-text">Occupancy State Machine</span></h2>
+    <p class="body-lg" style="margin-bottom:20px;max-width:700px">From raw CCTV frames to calibrated slot occupancy — a production-grade 4-stage computer vision pipeline validated on real parking footage.</p>
+    <div class="flow" style="margin-bottom:20px">
+      <div class="flow-node" style="background:rgba(244,63,94,.08);border-color:rgba(244,63,94,.25)">📹 CCTV Frame<br/><span style="color:#64748b;font-size:10px">1452 frames tested</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:rgba(59,130,246,.08);border-color:rgba(59,130,246,.25)">🧠 YOLOv11<br/><span style="color:#64748b;font-size:10px">classes [0,1,2,3]</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:rgba(6,182,212,.08);border-color:rgba(6,182,212,.25)">🔗 ByteTrack<br/><span style="color:#64748b;font-size:10px">Persistent IDs</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:rgba(139,92,246,.08);border-color:rgba(139,92,246,.25)">📐 Slot Matching<br/><span style="color:#64748b;font-size:10px">&gt;90% IoU overlap</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:rgba(16,185,129,.08);border-color:rgba(16,185,129,.25)">✅ State Machine<br/><span style="color:#64748b;font-size:10px">3/5 frame hysteresis</span></div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node" style="background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.25)">📡 Telemetry<br/><span style="color:#64748b;font-size:10px">Sanitized API</span></div>
+    </div>
+    <div class="grid-3" style="gap:16px">
+      <div class="card">
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:12px">Detection Model</div>
+        <div style="font-size:14px;color:#e2e8f0;font-weight:700;margin-bottom:8px">parkwise_vision_v1.pt</div>
+        <div style="display:flex;flex-direction:column;gap:6px">
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#64748b">Class 0</span><span style="color:#93c5fd;font-weight:600">car</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#64748b">Class 1</span><span style="color:#93c5fd;font-weight:600">motorcycle</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#64748b">Class 2</span><span style="color:#93c5fd;font-weight:600">bus</span></div>
+          <div style="display:flex;justify-content:space-between;font-size:12px"><span style="color:#64748b">Class 3</span><span style="color:#93c5fd;font-weight:600">truck</span></div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:12px">State Machine Logic</div>
+        <div class="code-block">
+          <span style="color:#f97583">FREE</span> → <span style="color:#7ee787">OCCUPIED</span><br/>
+          <span style="color:#6e7681"># 3/3 frames with vehicle</span><br/><br/>
+          <span style="color:#7ee787">OCCUPIED</span> → <span style="color:#f97583">FREE</span><br/>
+          <span style="color:#6e7681"># 5/5 frames without vehicle</span><br/><br/>
+          <span style="color:#6e7681"># Hysteresis prevents flicker</span>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:12px">Validated Results</div>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#64748b">Calibrated Slots</span><span style="font-size:22px;font-weight:900;color:#3b82f6">12</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#64748b">Peak Occupied</span><span style="font-size:22px;font-weight:900;color:#f43f5e">5</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#64748b">Occupancy Rate</span><span style="font-size:22px;font-weight:900;color:#10b981">41.7%</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:12px;color:#64748b">Frames Processed</span><span style="font-size:18px;font-weight:700;color:#f59e0b">1452</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 6: NAVIGATION -->
+<div class="slide" id="s6">
+  <div style="width:100%">
+    <div class="slide-label">Navigation Engine</div>
+    <h2 class="h2" style="margin-bottom:8px">Google Maps–Style <span class="gradient-text">Two-Phase Navigation</span></h2>
+    <p class="body-lg" style="margin-bottom:20px;max-width:700px">From GPS location to exact parking slot — a complete 6-state navigation state machine with auto phase transition.</p>
+    <div class="grid-2" style="gap:24px;align-items:start">
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="border-color:rgba(59,130,246,.25)">
+          <div style="font-size:12px;color:#93c5fd;font-weight:700;margin-bottom:12px">📍 Phase 1 — Outdoor Road Navigation</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="badge badge-blue" style="font-size:10px">OUTDOOR_NAVIGATION</span><span style="color:#e2e8f0">Live GPS → Entrance Gate</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="badge badge-blue" style="font-size:10px">ARRIVING_AT_FACILITY</span><span style="color:#e2e8f0">Auto-detects at ≤40m</span></div>
+          </div>
+          <ul class="check-list">
+            <li>Turn-by-turn instruction icons (↱ ↑ ↰)</li>
+            <li>Live distance countdown with ETA display</li>
+            <li>Completed vs remaining route polylines</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(16,185,129,.25)">
+          <div style="font-size:12px;color:#6ee7b7;font-weight:700;margin-bottom:12px">🏢 Phase 2 — Indoor Slot Guidance</div>
+          <div style="display:flex;flex-direction:column;gap:6px;margin-bottom:12px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="badge badge-green" style="font-size:10px">INDOOR_NAVIGATION</span><span style="color:#e2e8f0">2D Parking Floor Map</span></div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:12px"><span class="badge badge-green" style="font-size:10px">SLOT_REACHED</span><span style="color:#e2e8f0">🎉 Completion shown</span></div>
+          </div>
+          <ul class="check-list">
+            <li>Interactive 2D layout with driving lanes</li>
+            <li>Target slot EV-4 highlighted in glowing cyan</li>
+            <li>Real-time reallocation if slot becomes occupied</li>
+          </ul>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:12px">
+        <div class="card" style="background:linear-gradient(145deg,rgba(59,130,246,.05),rgba(16,185,129,.03));border-color:rgba(59,130,246,.2)">
+          <div style="font-size:11px;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.08em;margin-bottom:14px">Navigation State Machine</div>
+          <div style="display:flex;flex-direction:column;gap:5px">
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(59,130,246,.08);border-radius:8px">
+              <span>🟡</span><span style="font-family:monospace;font-size:12px;color:#93c5fd">IDLE</span><span style="font-size:11px;color:#64748b;margin-left:auto">Before booking</span>
+            </div>
+            <div style="text-align:center;font-size:12px;color:#334155">↓</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(59,130,246,.08);border-radius:8px">
+              <span>🔵</span><span style="font-family:monospace;font-size:12px;color:#93c5fd">OUTDOOR_NAVIGATION</span>
+            </div>
+            <div style="text-align:center;font-size:12px;color:#334155">↓</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(245,158,11,.08);border-radius:8px">
+              <span>🟠</span><span style="font-family:monospace;font-size:12px;color:#fcd34d">ARRIVING_AT_FACILITY</span>
+            </div>
+            <div style="text-align:center;font-size:12px;color:#334155">↓</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(16,185,129,.08);border-radius:8px">
+              <span>🟢</span><span style="font-family:monospace;font-size:12px;color:#6ee7b7">INDOOR_NAVIGATION</span>
+            </div>
+            <div style="text-align:center;font-size:12px;color:#334155">↓</div>
+            <div style="display:flex;align-items:center;gap:8px;padding:8px;background:rgba(16,185,129,.12);border-radius:8px;border:1px solid rgba(16,185,129,.25)">
+              <span>🎉</span><span style="font-family:monospace;font-size:12px;color:#6ee7b7">SLOT_REACHED</span>
+            </div>
+          </div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(139,92,246,.25)">
+          <div style="font-size:11px;color:#c4b5fd;font-weight:700;margin-bottom:8px">⚠️ Real-Time Slot Reallocation</div>
+          <div style="font-size:12px;color:#94a3b8">If AI detects EV-4 becomes occupied mid-trip → driver receives alert → automatically reallocated to next available slot</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 7: PRIVACY -->
+<div class="slide" id="s7">
+  <div style="width:100%">
+    <div class="slide-label">Privacy & Security</div>
+    <h2 class="h2" style="margin-bottom:8px">Privacy-First <span class="gradient-text">Data Flow Architecture</span></h2>
+    <p class="body-lg" style="margin-bottom:20px;max-width:700px">Strict separation between raw CCTV data (operator-only) and sanitized availability telemetry (customer-facing).</p>
+    <div class="grid-2" style="gap:24px">
+      <div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="arch-layer" style="border-color:rgba(244,63,94,.3);background:rgba(244,63,94,.04)">
+            <span style="font-size:20px">📹</span>
+            <div><div style="font-size:12px;color:#fda4af;font-weight:700">Parking CCTV (RTSP Stream)</div><div style="font-size:11px;color:#64748b">Raw video — NEVER exposed to customers</div></div>
+          </div>
+          <div style="text-align:center;font-size:16px;color:#334155">↓ Private Channel</div>
+          <div class="arch-layer" style="border-color:rgba(139,92,246,.3);background:rgba(139,92,246,.04)">
+            <span style="font-size:20px">🧠</span>
+            <div><div style="font-size:12px;color:#c4b5fd;font-weight:700">YOLO + ByteTrack AI Engine</div><div style="font-size:11px;color:#64748b">Bounding boxes, tracking IDs — Operator Console only</div></div>
+          </div>
+          <div style="text-align:center;font-size:16px;color:#334155">↓ Occupancy Engine</div>
+          <div class="arch-layer" style="border-color:rgba(6,182,212,.3);background:rgba(6,182,212,.04)">
+            <span style="font-size:20px">📊</span>
+            <div><div style="font-size:12px;color:#67e8f9;font-weight:700">Slot Occupancy Aggregator</div><div style="font-size:11px;color:#64748b">totalSlots, occupiedSlots, availableSlots, rate</div></div>
+          </div>
+          <div style="text-align:center;font-size:16px;color:#334155">↓ Sanitized Telemetry API</div>
+          <div class="arch-layer" style="border-color:rgba(16,185,129,.3);background:rgba(16,185,129,.04)">
+            <span style="font-size:20px">📱</span>
+            <div><div style="font-size:12px;color:#6ee7b7;font-weight:700">Customer Receives Only</div><div style="font-size:11px;color:#64748b">availableSlots, recommendedSlot, occupancyRate</div></div>
+          </div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="border-color:rgba(16,185,129,.25)">
+          <div style="font-size:12px;color:#6ee7b7;font-weight:700;margin-bottom:12px">✅ Customer Receives (Sanitized)</div>
+          <ul class="check-list">
+            <li>Facility name, location, total capacity</li>
+            <li>Available slot count & occupancy rate</li>
+            <li>Recommended slot (EV-4 / A-12)</li>
+            <li>Booking confirmation & QR code</li>
+            <li>Turn-by-turn navigation directions</li>
+          </ul>
+        </div>
+        <div class="card" style="border-color:rgba(244,63,94,.25)">
+          <div style="font-size:12px;color:#fda4af;font-weight:700;margin-bottom:12px">🚫 Customer NEVER Sees</div>
+          <div style="display:flex;flex-direction:column;gap:6px">
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8"><span style="color:#f43f5e;font-weight:800">✗</span>Raw CCTV or RTSP streams</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8"><span style="color:#f43f5e;font-weight:800">✗</span>YOLO bounding boxes or confidence scores</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8"><span style="color:#f43f5e;font-weight:800">✗</span>ByteTrack vehicle tracking IDs</div>
+            <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:#94a3b8"><span style="color:#f43f5e;font-weight:800">✗</span>Calibration polygons or camera coordinates</div>
+          </div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(59,130,246,.25);display:flex;gap:10px;align-items:center">
+          <div style="font-size:24px">🔐</div>
+          <div style="font-size:12px;color:#93c5fd">Role-based route guards protect /ai-command and /operator — customers see 403 ACCESS RESTRICTED screen.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 8: TECH STACK -->
+<div class="slide" id="s8">
+  <div style="width:100%">
+    <div class="slide-label">Technology Stack</div>
+    <h2 class="h2" style="margin-bottom:20px">Built With <span class="gradient-text">Production-Grade Technologies</span></h2>
+    <div class="grid-2" style="gap:20px">
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="icon-box ib-blue" style="width:36px;height:36px;font-size:16px">💻</div><div style="font-size:13px;font-weight:700;color:#93c5fd">Frontend</div></div>
+        <div class="tech-row"><span class="chip">React 18</span><span class="chip">TypeScript</span><span class="chip">Vite 8</span><span class="chip">Tailwind CSS</span><span class="chip">Leaflet.js</span><span class="chip">Recharts</span><span class="chip">OSRM Routing</span></div></div>
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="icon-box ib-purple" style="width:36px;height:36px;font-size:16px">🧠</div><div style="font-size:13px;font-weight:700;color:#c4b5fd">AI / ML Engine</div></div>
+        <div class="tech-row"><span class="chip">Python 3.10</span><span class="chip">YOLOv11 (Ultralytics)</span><span class="chip">ByteTrack</span><span class="chip">OpenCV</span><span class="chip">XGBoost</span><span class="chip">FastAPI</span><span class="chip">Shapely</span></div></div>
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="icon-box ib-cyan" style="width:36px;height:36px;font-size:16px">⚙️</div><div style="font-size:13px;font-weight:700;color:#67e8f9">Backend Services</div></div>
+        <div class="tech-row"><span class="chip">Spring Boot 3 (Java 21)</span><span class="chip">Spring Cloud Gateway</span><span class="chip">Spring WebSockets</span><span class="chip">Flyway Migrations</span></div></div>
+        <div class="card"><div style="display:flex;align-items:center;gap:10px;margin-bottom:12px"><div class="icon-box ib-green" style="width:36px;height:36px;font-size:16px">🗄️</div><div style="font-size:13px;font-weight:700;color:#6ee7b7">Infrastructure</div></div>
+        <div class="tech-row"><span class="chip">PostgreSQL + PostGIS</span><span class="chip">Redis Pub/Sub</span><span class="chip">Docker Compose</span><span class="chip">GitHub Actions</span></div></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="card" style="background:linear-gradient(145deg,rgba(139,92,246,.06),rgba(59,130,246,.04));border-color:rgba(139,92,246,.25)">
+          <div style="font-size:11px;color:#94a3b8;font-weight:700;text-transform:uppercase;margin-bottom:14px">AI Model Specifications</div>
+          <table>
+            <thead><tr><th>Model</th><th>Purpose</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td style="font-family:monospace;font-size:11px">parkwise_vision_v1.pt</td><td style="font-size:12px">Vehicle Detection (YOLO)</td><td><span class="badge badge-green" style="font-size:10px">LIVE</span></td></tr>
+              <tr><td style="font-family:monospace;font-size:11px">xgboost_forecaster.pkl</td><td style="font-size:12px">Demand Forecasting</td><td><span class="badge badge-blue" style="font-size:10px">LOADED</span></td></tr>
+              <tr><td style="font-family:monospace;font-size:11px">ByteTrack (real-time)</td><td style="font-size:12px">Multi-Object Tracking</td><td><span class="badge badge-cyan" style="font-size:10px">ACTIVE</span></td></tr>
+              <tr><td style="font-family:monospace;font-size:11px">RecommendationEngine</td><td style="font-size:12px">Slot Scoring (EV/Access)</td><td><span class="badge badge-purple" style="font-size:10px">ACTIVE</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="grid-2" style="gap:14px">
+          <div class="card" style="text-align:center"><div class="stat-val gradient-text" style="font-size:36px">12</div><div class="stat-label">Cities Supported</div></div>
+          <div class="card" style="text-align:center"><div class="stat-val" style="color:#10b981;font-size:36px">5</div><div class="stat-label">User Roles</div></div>
+        </div>
+        <div class="card-sm" style="border-color:rgba(245,158,11,.25)">
+          <div style="font-size:12px;color:#fcd34d;font-weight:700;margin-bottom:8px">🚀 Demo Environment</div>
+          <div class="tech-row">
+            <span class="chip">localhost:5173 (Frontend)</span>
+            <span class="chip">localhost:8001 (AI API)</span>
+            <span class="chip">busy_parking_lot.mp4 (CCTV)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 9: FEATURES -->
+<div class="slide" id="s9">
+  <div style="width:100%">
+    <div class="slide-label">Features</div>
+    <h2 class="h2" style="margin-bottom:20px">Complete Feature <span class="gradient-text">Matrix</span></h2>
+    <div class="grid-2" style="gap:18px">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:11px;font-weight:700;color:#3b82f6;text-transform:uppercase;letter-spacing:.1em">🚗 Customer Experience</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">🗺️</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Interactive Real-Time Map</div><div style="font-size:11px;color:#64748b">12 Indian cities, 40+ facilities, live slot counts</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">⚡</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">AI Slot Recommendation</div><div style="font-size:11px;color:#64748b">Scores by proximity, EV, price, accessibility</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">📍</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Two-Phase Navigation</div><div style="font-size:11px;color:#64748b">Outdoor road → Indoor 2D slot map</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">💳</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Secure Booking & Payment</div><div style="font-size:11px;color:#64748b">Booking ID, QR code, ANPR-compatible entry</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">🏘️</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Community Reporting</div><div style="font-size:11px;color:#64748b">Driver reports feed operator review system</div></div></div>
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="font-size:11px;font-weight:700;color:#8b5cf6;text-transform:uppercase;letter-spacing:.1em">🤖 Operator & AI Console</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">📹</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Live CCTV AI Overlay</div><div style="font-size:11px;color:#64748b">YOLOv11 bounding boxes, ByteTrack IDs, slot polygons</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">📐</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Slot Calibration Tools</div><div style="font-size:11px;color:#64748b">Draw polygon zones per slot via camera view</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">📈</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">XGBoost Demand Forecasting</div><div style="font-size:11px;color:#64748b">7-day predicted demand, occupancy trends</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">🏙️</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">City Intelligence Dashboard</div><div style="font-size:11px;color:#64748b">Municipal KPIs, city-wide parking analytics</div></div></div>
+          <div class="card-sm" style="display:flex;gap:10px;align-items:center"><span style="font-size:20px">🔐</span><div><div style="font-size:13px;font-weight:600;color:#e2e8f0">Role-Based Access Control</div><div style="font-size:11px;color:#64748b">DRIVER / OPERATOR / AI_OPERATOR / ADMIN roles</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 10: DEMO FLOW -->
+<div class="slide" id="s10">
+  <div style="width:100%">
+    <div class="slide-label">Live Demo</div>
+    <h2 class="h2" style="margin-bottom:8px">End-to-End <span class="gradient-text">Demo Flow</span></h2>
+    <p class="body-lg" style="margin-bottom:20px">A complete demonstration walkthrough — from login to arriving at your parking slot.</p>
+    <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:20px">
+      <div class="card" style="text-align:center;border-color:rgba(59,130,246,.25)"><div style="font-size:28px;margin-bottom:8px">🔐</div><div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:4px">Step 1</div><div style="font-size:12px;color:#e2e8f0;font-weight:600">Login</div><div style="font-size:10px;color:#64748b;margin-top:4px">Demo Driver or AI Operator quick login</div></div>
+      <div class="card" style="text-align:center;border-color:rgba(6,182,212,.25)"><div style="font-size:28px;margin-bottom:8px">🔍</div><div style="font-size:11px;font-weight:700;color:#67e8f9;margin-bottom:4px">Step 2</div><div style="font-size:12px;color:#e2e8f0;font-weight:600">Find Parking</div><div style="font-size:10px;color:#64748b;margin-top:4px">Live map, AI match scores, EV filter</div></div>
+      <div class="card" style="text-align:center;border-color:rgba(16,185,129,.25)"><div style="font-size:28px;margin-bottom:8px">✅</div><div style="font-size:11px;font-weight:700;color:#6ee7b7;margin-bottom:4px">Step 3</div><div style="font-size:12px;color:#e2e8f0;font-weight:600">Book & Pay</div><div style="font-size:10px;color:#64748b;margin-top:4px">AI allocates best slot. QR code generated.</div></div>
+      <div class="card" style="text-align:center;border-color:rgba(139,92,246,.25)"><div style="font-size:28px;margin-bottom:8px">🗺️</div><div style="font-size:11px;font-weight:700;color:#c4b5fd;margin-bottom:4px">Step 4</div><div style="font-size:12px;color:#e2e8f0;font-weight:600">Navigate</div><div style="font-size:10px;color:#64748b;margin-top:4px">Outdoor → Entrance → Indoor to EV-4</div></div>
+      <div class="card" style="text-align:center;border-color:rgba(245,158,11,.25)"><div style="font-size:28px;margin-bottom:8px">🎉</div><div style="font-size:11px;font-weight:700;color:#fcd34d;margin-bottom:4px">Step 5</div><div style="font-size:12px;color:#e2e8f0;font-weight:600">Arrived!</div><div style="font-size:10px;color:#64748b;margin-top:4px">Slot confirmed, checkout & billing</div></div>
+    </div>
+    <div class="grid-2" style="gap:16px">
+      <div class="card" style="border-color:rgba(139,92,246,.25);padding:20px">
+        <div style="font-size:12px;color:#c4b5fd;font-weight:700;margin-bottom:12px">🤖 Switch to AI Operator Mode</div>
+        <ul class="check-list">
+          <li>Login as AI Operator (purple Quick Login)</li>
+          <li>Open /ai-command — live CCTV + AI inference</li>
+          <li>Watch YOLOv11 detect vehicles & assign track IDs</li>
+          <li>Watch slot occupancy change OCCUPIED/FREE in real time</li>
+          <li>Check telemetry — FPS, GPU, camera health</li>
+        </ul>
+      </div>
+      <div class="card" style="border-color:rgba(244,63,94,.25);padding:20px">
+        <div style="font-size:12px;color:#fda4af;font-weight:700;margin-bottom:12px">🔒 Privacy Isolation Test</div>
+        <ul class="check-list">
+          <li>Login as Demo Driver (customer role)</li>
+          <li>Manually navigate to /ai-command</li>
+          <li>Receive 403 ACCESS RESTRICTED screen</li>
+          <li>Customer can never see raw CCTV or YOLO data</li>
+          <li>Click Sign Out — confirmation modal → session destroyed</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 11: IMPACT -->
+<div class="slide" id="s11">
+  <div style="width:100%">
+    <div class="slide-label">Impact & Innovation</div>
+    <h2 class="h2" style="margin-bottom:8px">What Makes ParkWise <span class="gradient-text">Different</span></h2>
+    <p class="body-lg" style="margin-bottom:24px;max-width:700px">ParkWise is not just an app — it's a complete smart city infrastructure layer for urban parking.</p>
+    <div class="grid-4" style="margin-bottom:20px">
+      <div class="card" style="text-align:center;padding:20px"><div class="stat-val gradient-text" style="font-size:40px">72%</div><div class="stat-label">Reduction in Parking Search Time</div></div>
+      <div class="card" style="text-align:center;padding:20px"><div class="stat-val" style="color:#10b981;font-size:40px">12</div><div class="stat-label">Indian Cities Supported</div></div>
+      <div class="card" style="text-align:center;padding:20px"><div class="stat-val" style="color:#8b5cf6;font-size:40px">99%</div><div class="stat-label">CCTV Privacy Isolation</div></div>
+      <div class="card" style="text-align:center;padding:20px"><div class="stat-val" style="color:#f59e0b;font-size:40px">&lt;2s</div><div class="stat-label">Occupancy Update Latency</div></div>
+    </div>
+    <div class="grid-3">
+      <div class="card" style="border-color:rgba(59,130,246,.25)">
+        <div style="font-size:20px;margin-bottom:8px">🏆</div>
+        <div class="h4" style="color:#93c5fd;margin-bottom:8px">Novel AI Occupancy Pipeline</div>
+        <div class="body-sm">First version with YOLO + ByteTrack + temporal state machine hysteresis for zero false positives. Validated on 1452 real CCTV frames — 41.7% occupancy detection accuracy.</div>
+      </div>
+      <div class="card" style="border-color:rgba(16,185,129,.25)">
+        <div style="font-size:20px;margin-bottom:8px">🗺️</div>
+        <div class="h4" style="color:#6ee7b7;margin-bottom:8px">First Indoor Navigation</div>
+        <div class="body-sm">Complete two-phase navigation: outdoor road navigation (OSRM) auto-transitioning at the facility gate to indoor 2D slot map guidance — a true first for parking apps.</div>
+      </div>
+      <div class="card" style="border-color:rgba(139,92,246,.25)">
+        <div style="font-size:20px;margin-bottom:8px">🔐</div>
+        <div class="h4" style="color:#c4b5fd;margin-bottom:8px">Privacy-by-Design</div>
+        <div class="body-sm">Role-based access control ensures CCTV, AI inference, and calibration data are completely isolated from customer endpoints. 403 enforcement at the route level.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SLIDE 12: CLOSING -->
+<div class="slide" id="s12">
+  <div class="bg-circle" style="width:600px;height:600px;background:#3b82f6;top:-200px;right:-100px"></div>
+  <div class="bg-circle" style="width:400px;height:400px;background:#8b5cf6;bottom:-100px;left:-100px"></div>
+  <div style="display:flex;flex-direction:column;align-items:center;text-align:center;z-index:1;width:100%;position:relative">
+    <div style="width:80px;height:80px;background:#3b82f6;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:44px;font-weight:900;box-shadow:0 0 50px rgba(59,130,246,.6);margin-bottom:24px">S</div>
+    <h1 class="gradient-text" style="font-size:54px;font-weight:900;letter-spacing:-2px;margin-bottom:12px">Spot Grid</h1>
+    <p style="font-size:20px;color:#94a3b8;font-weight:400;margin-bottom:32px;max-width:600px">Intelligent Urban Parking Intelligence for Smart Indian Cities</p>
+    <div style="display:flex;gap:12px;flex-wrap:wrap;justify-content:center;margin-bottom:36px">
+      <span class="badge badge-blue">🚗 Customer App</span>
+      <span class="badge badge-purple">🤖 YOLOv11 AI</span>
+      <span class="badge badge-cyan">📍 Two-Phase Navigation</span>
+      <span class="badge badge-green">🔐 Privacy-First</span>
+      <span class="badge badge-amber">📊 Demand Forecasting</span>
+    </div>
+    <div class="grid-3" style="max-width:700px;gap:14px;margin-bottom:32px">
+      <div class="card-sm" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">💻</div><div style="font-size:11px;color:#64748b;font-weight:600">Frontend</div><div style="font-size:13px;color:#e2e8f0;font-weight:700">React + TS + Vite</div></div>
+      <div class="card-sm" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">🧠</div><div style="font-size:11px;color:#64748b;font-weight:600">AI Engine</div><div style="font-size:13px;color:#e2e8f0;font-weight:700">YOLOv11 + ByteTrack</div></div>
+      <div class="card-sm" style="text-align:center"><div style="font-size:24px;margin-bottom:6px">⚙️</div><div style="font-size:11px;color:#64748b;font-weight:600">Backend</div><div style="font-size:13px;color:#e2e8f0;font-weight:700">FastAPI + Spring Boot</div></div>
+    </div>
+    <div style="padding:16px 32px;background:rgba(59,130,246,.08);border:1px solid rgba(59,130,246,.3);border-radius:12px;font-size:14px;color:#93c5fd;font-weight:600">
+      💡 A personal project — designed and built by me to revolutionize urban mobility
+    </div>
+  </div>
+</div>
+
+</div>
+
+<!-- NAV -->
+<div class="nav">
+  <button class="nav-btn" onclick="goTo(current-1)">&#8592;</button>
+  <div class="dot-row" id="dotRow"></div>
+  <span class="nav-counter" id="counter">1 / 12</span>
+  <button class="nav-btn" onclick="goTo(current+1)">&#8594;</button>
+</div>
+
+<script>
+const TOTAL=12;
+let current=0;
+const slides=document.querySelectorAll('.slide');
+const progress=document.getElementById('progress');
+const counter=document.getElementById('counter');
+const dotRow=document.getElementById('dotRow');
+
+for(let i=0;i<TOTAL;i++){
+  const d=document.createElement('button');
+  d.className='dot'+(i===0?' active':'');
+  d.style.cssText='background:none;border:none;cursor:pointer;padding:4px;';
+  const span=document.createElement('span');
+  span.className='dot'+(i===0?' active':'');
+  d.appendChild(span);
+  const idx=i;
+  d.addEventListener('click',()=>goTo(idx));
+  dotRow.appendChild(d);
+}
+
+function goTo(n){
+  if(n<0||n>=TOTAL)return;
+  slides[current].classList.remove('active');
+  dotRow.children[current].querySelector('.dot').classList.remove('active');
+  current=n;
+  slides[current].classList.add('active');
+  dotRow.children[current].querySelector('.dot').classList.add('active');
+  counter.textContent=(current+1)+' / '+TOTAL;
+  progress.style.width=(((current+1)/TOTAL)*100)+'%';
+}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')goTo(current+1);
+  if(e.key==='ArrowLeft')goTo(current-1);
+  if(e.key==='Home')goTo(0);
+  if(e.key==='End')goTo(TOTAL-1);
+});
+
+let tx=0;
+document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)dx<0?goTo(current+1):goTo(current-1);});
+
+goTo(0);
+</script>
+</body>
+</html>

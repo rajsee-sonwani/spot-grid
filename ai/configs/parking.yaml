@@ -1,0 +1,18 @@
+# Occupancy & Geometry Config
+geometry:
+  # The percentage of a vehicle bounding box that must overlap with a slot polygon
+  # to be considered "inside" the slot.
+  overlap_threshold: 0.5
+  center_point_inclusion: true
+
+state_machine:
+  # Temporal smoothing to prevent flickering
+  history_buffer_size: 5
+  # Number of frames a vehicle must be in the slot to trigger OCCUPIED
+  occupied_confirmation_frames: 3
+  # Number of frames a vehicle must be absent to trigger FREE
+  free_confirmation_frames: 3
+
+violations:
+  # How long a vehicle must be stationary in a NO_PARKING zone to trigger a violation (in frames)
+  illegal_parking_persistence_frames: 90 # e.g. 3 seconds at 30fps

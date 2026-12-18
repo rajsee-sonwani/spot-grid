@@ -1,0 +1,85 @@
+# Dependencies
+node_modules/
+frontend/node_modules/
+ai/venv/
+venv/
+.venv/
+env/
+ENV/
+
+# Python & AI Datasets/Runs/Models
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+dist/
+frontend/dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+
+# AI Datasets, Models, & Outputs
+ai/datasets/
+ai/runs/
+ai/models/*.pt
+ai/models/*.onnx
+ai/models/*.engine
+*.mp4
+*.avi
+*.mov
+*.onnx
+*.engine
+*.pt
+*.pth
+*.jpg
+*.jpeg
+*.png
+
+# Exception: keep frontend/src asset images
+!frontend/src/assets/*
+!frontend/public/*
+
+# Java / Maven
+target/
+*.class
+*.jar
+*.war
+*.ear
+*.rar
+.mvn/wrapper/maven-wrapper.jar
+backend/*/target/
+
+# Logs & Databases
+*.log
+logs/
+*.sqlite3
+*.db
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# IDE & Editors
+.idea/
+.vscode/
+*.swp
+*.swo
+*.suo
+*.user
+
+# OS generated
+.DS_Store
+Thumbs.db

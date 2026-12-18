@@ -1,0 +1,19 @@
+# YOLO Vehicle Detection Config
+model:
+  baseline_weights: "yolo11n.pt"  # Will download from Ultralytics if not present
+  custom_weights: null            # Path to spotgrid_vision_v1.pt when trained
+  imgsz: 640
+  conf_threshold: 0.25
+  iou_threshold: 0.45
+  classes: [2, 3, 5, 7] # COCO indices: car=2, motorcycle=3, bus=5, truck=7
+
+training:
+  epochs: 100
+  batch_size: 16
+  device: "auto" # CUDA, MPS, or CPU
+  optimizer: "AdamW"
+  lr0: 0.01
+
+tracker:
+  type: "bytetrack.yaml" # Built-in Ultralytics tracking config
+  tracker_frame_persistence: 30

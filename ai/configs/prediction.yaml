@@ -1,0 +1,19 @@
+# XGBoost Forecasting Config
+xgboost:
+  n_estimators: 100
+  learning_rate: 0.1
+  max_depth: 6
+  random_state: 42
+  
+features:
+  - "hour"
+  - "minute"
+  - "day_of_week"
+  - "is_weekend"
+  - "historical_avg_occupancy"
+  
+horizons:
+  - 5  # minutes
+  - 15
+  - 30
+  - 60
